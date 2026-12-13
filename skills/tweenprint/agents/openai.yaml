@@ -1,0 +1,4 @@
+interface:
+  display_name: "TweenPrint"
+  short_description: "Measure UI motion and replay it as editable CSS"
+  default_prompt: "Use $tweenprint to measure the movement in this UI clip and give me CSS with a visual comparison."

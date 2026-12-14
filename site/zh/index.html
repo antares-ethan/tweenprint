@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TweenPrint — 在线交互演示</title>
+<meta name="description" content="逐帧拖动对照原始录屏与还原的 CSS 关键帧，查看位移与超调曲线，并一键复制 CSS。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2036%2036'%3E%3Crect%20width='36'%20height='36'%20rx='9'%20fill='%23111413'/%3E%3Cpath%20d='M5%2026C13%2026%2011%208%2020%208S24%2020%2031%2015'%20fill='none'%20stroke='%23c3f981'%20stroke-width='3.5'%20stroke-linecap='round'/%3E%3Ccircle%20cx='5'%20cy='26'%20r='2.8'%20fill='%23c3f981'/%3E%3Ccircle%20cx='20'%20cy='8'%20r='3.6'%20fill='%23c3f981'/%3E%3C/svg%3E">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="alternate" hreflang="zh-CN" href="./">
+<style>
+:root{color-scheme:dark;--bg:#111413;--ink:#f2f3ee;--muted:#a3aea7;--line:#343a35;--accent:#c3f981;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;color:var(--ink);margin:0}
+main{max-width:1240px;margin:auto;width:90%;padding-bottom:52px}
+header,section,.row,.actions,footer,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);height:80px}
+.logo{display:flex;gap:10px;align-items:center;font-size:23px;font-weight:700;letter-spacing:-1px}
+.logo svg{width:33px;color:var(--accent)}
+button,select,.btn{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;border:1px solid #414a42;border-radius:10px;padding:9px 16px;min-height:44px;background:#1d211e;color:var(--ink);cursor:pointer;gap:8px;transition:background .15s,transform .15s}
+button:hover,.btn:hover,select:hover{background:#2e3730;transform:translateY(-1px)}button:active,.btn:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #9ce4ee;outline-offset:4px}
+button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#play{background:var(--accent);border-color:var(--accent);color:#142010;min-width:105px}
+#play:hover{background:#d5ffaa}
+h1{font-size:clamp(30px,3.4vw,47px);font-weight:600;letter-spacing:-.045em;line-height:1.2;margin:0}
+:lang(zh) h1{letter-spacing:-.035em}
+p{margin:0;color:var(--muted)}
+.lead{margin:30px 0 22px;flex-wrap:wrap}
+.lead p{margin-top:9px}
+.stats{display:flex;align-items:center;gap:clamp(20px,3vw,40px)}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat b{font:500 clamp(21px,2.25vw,31px)/1.25 var(--mono);letter-spacing:-1px;white-space:nowrap}
+.stat b em{font:500 13px var(--mono);margin-left:4px;color:var(--muted);letter-spacing:0}
+.stat:first-child b{color:var(--accent)}
+.stat small,.eyebrow,footer,.axis{font:500 12px/1.45 var(--mono);letter-spacing:.045em;color:var(--muted)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;min-width:0}
+.eyebrow{display:flex;justify-content:space-between;align-items:center;margin:10px 0;gap:10px;flex-wrap:wrap}
+.eyebrow strong{font:600 14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;color:#e2e7e1;display:inline-flex;align-items:center;gap:9px;letter-spacing:0}
+.eyebrow strong::before{display:inline-block;content:'';width:8px;height:8px;background:#91dcff;border-radius:50%}
+figure+figure strong::before{background:var(--accent)}
+.viewport{width:100%;max-height:440px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:radial-gradient(#39423c 1px,transparent 1.2px) 0 0 /16px 16px,#191e1c}
+.world{position:absolute;transform-origin:0 0}
+.world img{width:100%;display:block;height:100%;object-fit:fill}
+.marker{position:absolute;display:grid;place-items:center;border-radius:24%;box-shadow:inset 0 0 0 2px #fff8;background:#84d6ff}
+#token{background:linear-gradient(145deg,#e6ffa7,var(--accent));color:#223423;box-shadow:0 8px 25px -9px #c3f98166,inset 0 0 0 1px #fff5}
+.marker svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:3.3;stroke-linejoin:round;stroke-linecap:round}
+#sourceMark.ring{background:transparent;outline:3px solid #91dcff;outline-offset:5px;box-shadow:none}
+.guide{position:absolute;border:2px dashed #779583;border-radius:24%;opacity:.75}
+#flight{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#bfed9c88;stroke-width:2;stroke-dasharray:5 5}
+.player{margin:20px 0;gap:18px}
+#seek{flex:1;width:100%;min-width:0;height:40px;accent-color:var(--accent);cursor:ew-resize;margin:0}
+#clock{font:14px var(--mono);color:var(--ink);white-space:nowrap}#clock span{color:var(--muted)}
+#rate{font:14px var(--mono);padding-inline:9px}
+.plotbox{border:1px solid var(--line);border-radius:14px;background:#171b19;padding:18px 22px}
+.plotbox .row{align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+h2,summary{font-weight:590;font-size:16px;margin:0}
+.legend{display:flex;gap:18px;font-size:13px;line-height:1.5;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:before{content:'';height:9px;width:9px;border-radius:8px;border:2px solid var(--accent)}
+.legend span:first-child:before{height:2px;width:16px;background:#91dcff;border:0}
+#plot{width:100%;height:137px;touch-action:pan-y;cursor:crosshair;display:block}
+.axis{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:0}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:20px 0}pre,#manual{font:13px/1.8 var(--mono);background:#0c100e;color:#d6f1c7;border:1px solid var(--line);border-radius:10px;padding:18px;overflow:auto}
+#manual{width:100%;height:120px}
+footer{margin-top:18px;font-size:12px;line-height:1.7;letter-spacing:0;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:950px){.lead{gap:19px}.stats{width:100%;justify-content:space-between}.player{gap:12px}.panels{gap:12px}}
+@media(max-width:680px){main{width:91%}header{height:66px}.logo{font-size:20px}.lead{margin-top:22px;margin-bottom:12px}.lead p{font-size:14px}.stats{gap:12px}.stat b{font-size:21px}.stat b em,.stat small{font-size:11px}.panels{grid-template-columns:1fr;gap:5px}.player{flex-wrap:wrap;gap:6px 12px;margin:10px 0 17px}.player #seek{flex-basis:100%;order:-1;height:34px}#clock{font-size:13px}#play{min-width:80px}.plotbox{padding:13px}.legend{gap:14px}#plot{height:112px}.axis{font-size:10px}.eyebrow{font-size:11px}footer{gap:5px}}
+@media(max-width:380px){.logo{font-size:18px}.logo svg{width:25px}button,#rate{padding-inline:9px}.stat b{font-size:18px}.stat b em{font-size:10px;margin-left:2px}.player{gap:6px}.player #clock{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+a.logo{color:inherit;text-decoration:none}a.logo:hover{opacity:.88}
+.navlink{color:var(--muted);text-decoration:none;font:500 13px/1 var(--mono);padding:8px 10px;border:1px solid transparent;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;transition:color .15s,border-color .15s,background .15s}
+.navlink:hover{color:var(--ink);border-color:var(--line);background:#1b201d}
+footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}footer a:hover{color:var(--accent);border-color:var(--accent)}
+.foot-meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:480px){.gh-top{display:none}.actions{gap:6px}.navlink{padding:6px 8px;font-size:12px}}
+</style>
+<style id="animation"></style></head>
+<body>
+<main>
+<header><a class="logo" href="https://github.com/antares-ethan/tweenprint"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M4 27C13 27 10 7 20 7S24 20 33 15" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="4" cy="27" r="3" fill="currentColor"/><circle cx="20" cy="7" r="4" fill="currentColor"/></svg>TweenPrint</a>
+<div class="actions"><a class="navlink" href="../" hreflang="en">EN</a><a class="navlink gh-top" href="https://github.com/antares-ethan/tweenprint">GitHub</a><button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg><span id="copyLabel">复制 CSS</span></button></div></header>
+<textarea id="manual" aria-label="CSS" readonly hidden></textarea>
+<section class="lead">
+<div><h1 id="title"></h1><p id="intro"></p></div>
+<div class="stats">
+<div class="stat"><small id="duration"></small><b id="durationValue"></b></div>
+<div class="stat"><small id="delta"></small><b id="deltaValue"></b></div>
+<div class="stat"><small id="bounce"></small><b id="bounceValue"></b></div>
+</div></section>
+<div class="panels">
+<figure><figcaption class="eyebrow"><strong id="recorded"></strong><span id="frameNo"></span></figcaption>
+<div class="viewport"><div class="world" id="original"><img id="capture" alt=""><div class="marker" id="sourceMark"></div></div></div></figure>
+<figure><figcaption class="eyebrow"><strong id="generated"></strong><span id="xy"></span></figcaption>
+<div class="viewport"><div class="world" id="sim"><svg id="flight" aria-hidden="true"><polyline id="route"/></svg><div id="start" class="guide"></div><div id="end" class="guide"></div><div class="marker" id="token"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m5 18 29-12-10 28-6-11zM18 23 32 8"/></svg></div></div></figure>
+</div>
+<section class="player"><button id="play"></button><input id="seek" type="range" min="0" step="0.01" value="0"><output id="clock"></output>
+<select id="rate"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select></section>
+<div class="plotbox">
+<div class="row"><h2 id="curve"></h2><div class="legend"><span id="a"></span><span id="b"></span></div></div>
+<svg id="plot" aria-hidden="true"></svg>
+<div class="axis"><span>0 ms</span><span id="quality"></span><span id="lastTime"></span></div>
+</div>
+<details><summary id="cssTitle"></summary><pre id="code"></pre></details>
+<footer><span id="metric"></span><span class="foot-meta"><span id="offline"></span><span aria-hidden="true">·</span><a href="https://github.com/antares-ethan/tweenprint">GitHub</a></span></footer>
+</main>
+<script src="../demo-data.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), set=(id,str)=>$(id).textContent=str;
+const d=Object.assign({},window.__TWEENPRINT_DEMO__,{lang:'zh'}), pts=d.samples, keys=d.keys, end=pts.at(-1);
+const en=d.lang!=='zh', t=(a,b)=>en?a:b;
+document.documentElement.lang=en?'en':'zh-CN';
+const frames=d.previews.length>0;
+const unit=(id,v,u)=>{set(id,v);let em=document.createElement('em');em.textContent=u;$(id).append(em)};
+const n=v=>Number(v.toFixed(2));
+const items={
+  title:t('Motion replay','动效还原'),duration:t('Duration','时长'),delta:t('Travel','净位移'),bounce:t('Overshoot','超调距离'),
+  recorded:frames?t('Source clip','原始录屏'):t('Measured positions','实测位置'),
+  generated:t('Live CSS','CSS 实时回放'),curve:t('Displacement over time','位移随时间的变化'),
+  a:t('Measured','逐帧测量'),b:t('Keyframes','关键帧'),
+  intro:t(pts.length+' samples reduced to '+keys.length+' CSS keyframes.',pts.length+' 个采样点，提取出 '+keys.length+' 个 CSS 关键帧。'),
+  copyLabel:t('Copy CSS','复制 CSS'),cssTitle:t('View the CSS','查看可复用的 CSS'),lastTime:n(d.duration)+' ms',
+  metric:t('Error compares CSS interpolation with sampled positions. Source tracking can add error.',
+           '误差只比较关键帧插值与跟踪坐标，不包含识别目标时的误差。'),
+  offline:frames?t('Frame previews embedded','已嵌入画面预览'):t('No source pixels embedded','未嵌入原始画面'),
+  quality:t('Max fit error ','最大拟合误差 ')+n(d.error)+' px'
+};
+for (const [id,txt] of Object.entries(items))set(id,txt);
+unit('durationValue',n(d.duration),'ms');unit('deltaValue',n(Math.hypot(end.x,end.y)),'px');
+unit('bounceValue',d.overshoot==null?'—':n(d.overshoot),d.overshoot==null?'':'px');
+set('code',d.css);set('animation',d.css);
+const [x,y,w,h]=d.box;
+const pixel=v=>v+'px';
+for(const el of document.querySelectorAll('.viewport'))el.style.aspectRatio=d.width+'/'+d.height;
+function fit(){
+ for(const world of document.querySelectorAll('.world')){
+   const view=world.parentElement, k=Math.min(view.clientWidth/d.width,view.clientHeight/d.height);
+   Object.assign(world.style,{width:pixel(d.width), height:pixel(d.height), transform:'scale('+k+')',left:pixel((view.clientWidth-d.width*k)/2),top:pixel((view.clientHeight-d.height*k)/2)});
+ }
+}
+for(const id of ['sourceMark','token','start','end']){
+  Object.assign($(id).style,{left:pixel(x),top:pixel(y),width:pixel(w),height:pixel(h)});
+}
+if(!d.demo)$('token').replaceChildren();
+$('end').style.transform='translate('+pixel(end.x)+','+pixel(end.y)+')';
+$('route').setAttribute('points',pts.map(p=>(x+p.x+w/2)+','+(y+p.y+h/2)).join(' '));
+$('capture').hidden=!frames;
+$('capture').alt=t('Source frame with tracked control','原始画面与跟踪框');
+if(frames)$('sourceMark').classList.add('ring');
+$('token').style.animation='tweenprint-move '+d.duration+'ms linear both paused';
+const anim=$('token').getAnimations()[0];
+const svgNS='http://www.w3.org/2000/svg';
+let chartX,chartY,bar,pin,run=false,indexTime=0,handle,then;
+function plot(){
+ const root=$('plot'), W=root.clientWidth,H=root.clientHeight;
+ root.replaceChildren();
+ function add(tag,values){let el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(values))el.setAttribute(k,v);root.append(el);return el;}
+ const len=Math.hypot(end.x,end.y);
+ const dist=p=>len>=2?(p.x*end.x+p.y*end.y)/len:Math.hypot(p.x,p.y);
+ const lo=Math.min(...pts.map(dist)),hi=Math.max(...pts.map(dist));
+ chartX=v=>7+(W-14)*v/d.duration;
+ chartY=p=>H-10-(H-20)*(dist(p)-lo)/(hi-lo||1);
+ for(const f of [0,.25,.5,.75,1])add('line',{x1:7,x2:W-7,y1:10+f*(H-20),y2:10+f*(H-20),stroke:'#344039','stroke-dasharray':'3 6'});
+ add('polyline',{points:pts.map(p=>chartX(p.t)+','+chartY(p)).join(' '),stroke:'#91dcff',fill:'none','stroke-width':2.3});
+ for(const p of keys)add('circle',{cx:chartX(p.t),cy:chartY(p),r:3,fill:'#17251f',stroke:'#c3f981','stroke-width':1.4});
+ bar=add('line',{y1:0,y2:H,stroke:'#e0efd4',opacity:.7});
+ pin=add('circle',{r:5,fill:'#d5ff9e',stroke:'#17251f','stroke-width':2});
+}
+function seek(ms){
+  indexTime=Math.min(d.duration,Math.max(0,ms));
+  let i=pts.findLastIndex(p=>p.t<=indexTime+0.0001);
+  const p=pts[Math.max(0,i)];
+  $('seek').value=indexTime;
+  set('clock',Math.round(indexTime)+' / '+Math.round(d.duration)+' ms');
+  set('frameNo',t('Frame ','帧 ')+(i+1)+' / '+pts.length);
+  const ix=keys.findLastIndex(k=>k.t<=indexTime+0.0001),left=keys[ix],right=keys[ix+1]||left;
+  const frac=left===right?0:(indexTime-left.t)/(right.t-left.t);
+  set('xy','Δ '+n(left.x+frac*(right.x-left.x))+', '+n(left.y+frac*(right.y-left.y))+' px');
+  if(frames && $('capture').dataset.frame!==String(i)){
+    $('capture').src=d.previews[i];$('capture').dataset.frame=i;
+  }
+  $('sourceMark').style.transform='translate('+pixel(p.x)+','+pixel(p.y)+')';
+  anim.currentTime=indexTime;
+  for(const key of ['x1','x2'])bar.setAttribute(key,chartX(indexTime));
+  pin.setAttribute('cx',chartX(p.t));pin.setAttribute('cy',chartY(p));
+}
+function pause(){
+  run=false;cancelAnimationFrame(handle);
+  set('play',indexTime>=d.duration?t('Replay','重播'):t('Play','播放'));
+}
+function loop(now){
+  if(!run)return;
+  seek(indexTime+(now-then)*Number($('rate').value));then=now;
+  if(indexTime>=d.duration)pause();else handle=requestAnimationFrame(loop);
+}
+function play(){
+  if(run){pause();return;}
+  if(indexTime>=d.duration)seek(0);
+  run=true;then=performance.now();set('play',t('Pause','暂停'));handle=requestAnimationFrame(loop);
+}
+$('seek').max=d.duration;$('seek').setAttribute('aria-label',t('Time in milliseconds','时间，毫秒'));
+$('rate').setAttribute('aria-label',t('Playback speed','播放速度'));
+$('seek').oninput=()=>{seek(Number($('seek').value));pause()};
+$('seek').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){
+ e.preventDefault();
+ const i=pts.findLastIndex(p=>p.t<=indexTime+0.001),j=Math.max(0,Math.min(i+(e.key==='ArrowLeft'?-1:1),pts.length-1));
+ seek(pts[j].t);pause();
+}};
+$('plot').onpointerdown=e=>{const r=$('plot').getBoundingClientRect();seek((e.clientX-r.left-7)/(r.width-14)*d.duration);pause()};
+$('play').onclick=play;
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(d.css);set('copyLabel',t('Copied','已复制'));setTimeout(()=>set('copyLabel',items.copyLabel),1800)}
+ catch{$('manual').hidden=false;$('manual').value=d.css;$('manual').select()}
+};
+const redraw=()=>{fit();plot();seek(indexTime)};
+redraw();pause();new ResizeObserver(redraw).observe(document.querySelector('main'));
+</script></body></html>

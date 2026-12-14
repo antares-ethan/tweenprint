@@ -26,3 +26,7 @@ To regenerate the clip intentionally in a clean checkout, run `node tools/captur
 ## Release check
 
 The manually triggered [release workflow](../.github/workflows/checks.yml) runs tests and packages on Linux, macOS and Windows. Linux also exercises the reports in a browser and checks the archive digests.
+
+## Live GitHub Pages demo
+
+Run `python tools/build_pages.py` to rebuild the compact bilingual `site/` bundle (`site/index.html`, `site/zh/index.html`, and shared `site/demo-data.js` with WebP previews) whenever `skills/tweenprint/assets/report.html` or `skills/tweenprint/assets/orbit.mp4` changes. The [Pages workflow](../.github/workflows/pages.yml) publishes `site/` directly without installing OpenCV or Python dependencies in CI.

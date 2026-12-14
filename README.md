@@ -1,6 +1,6 @@
 # TweenPrint
 
-[简体中文](README.zh-CN.md) · [Download the interactive demo](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-en.html) · [Skill ZIP](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-0.1.0.zip)
+[简体中文](README.zh-CN.md) · **[Live interactive demo](https://antares-ethan.github.io/tweenprint/)** · [Offline HTML](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-en.html) · [Skill ZIP](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-0.1.0.zip)
 
 **Give your coding assistant a screen recording. Get editable CSS keyframes and a replay you can scrub.**
 
@@ -8,7 +8,7 @@ A drawer glides into place. A save confirmation bounces back. When the original 
 
 ![The original UI recording and live CSS replay move together as the displacement curve updates](docs/demo-en.gif)
 
-The demo uses [a one-second recording](skills/tweenprint/assets/orbit.mp4) of an [original browser prototype](tools/gesture.html). The marker travels 519 CSS pixels to the right, past its endpoint by 33 pixels before settling. Drag the timeline, use the arrow keys or copy the CSS from the [offline report](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-en.html). Download the HTML and open it in a modern browser.
+The demo uses [a one-second recording](skills/tweenprint/assets/orbit.mp4) of an [original browser prototype](tools/gesture.html). The marker travels 519 CSS pixels to the right, past its endpoint by 33 pixels before settling. **[Try the live interactive demo](https://antares-ethan.github.io/tweenprint/)** in your browser to drag the timeline, step with the arrow keys, and copy the CSS — or download the [offline HTML report](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-en.html) to open locally.
 
 ## Install the skill
 

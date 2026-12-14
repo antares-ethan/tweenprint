@@ -1,6 +1,6 @@
 # TweenPrint
 
-[English](README.md) · [下载中文交互演示](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-zh.html) · [下载 Skill 安装包](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-0.1.0.zip)
+[English](README.md) · **[在线交互演示](https://antares-ethan.github.io/tweenprint/zh/)** · [离线 HTML](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-zh.html) · [下载 Skill 安装包](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-0.1.0.zip)
 
 **把一段录屏交给编程助手，拿到可编辑的 CSS 关键帧和能逐帧拖动的对照回放。**
 
@@ -8,7 +8,7 @@
 
 ![左侧为原始录屏，右侧为 CSS 回放，下方曲线显示滑块越过终点后的回弹](docs/demo-zh.gif)
 
-[这段一秒录屏](skills/tweenprint/assets/orbit.mp4) 来自项目自制的[浏览器原型](tools/gesture.html)。滑块向右移动，越过终点 33 个 CSS 像素后回落，最终净位移为 519 像素。下载[单文件演示](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-zh.html)，用浏览器打开，就能拖动时间轴、用方向键逐帧查看并复制 CSS。
+[这段一秒录屏](skills/tweenprint/assets/orbit.mp4) 来自项目自制的[浏览器原型](tools/gesture.html)。滑块向右移动，越过终点 33 个 CSS 像素后回落，最终净位移为 519 像素。**[直接打开在线交互演示](https://antares-ethan.github.io/tweenprint/zh/)**（[英文版](https://antares-ethan.github.io/tweenprint/)），即可在浏览器里拖动时间轴、用方向键逐帧查看并复制 CSS；也可以下载[单文件离线演示](https://github.com/antares-ethan/tweenprint/releases/download/v0.1.0/tweenprint-demo-zh.html)在本地打开。
 
 ## 安装
 
